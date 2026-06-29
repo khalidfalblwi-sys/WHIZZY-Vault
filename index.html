@@ -1,0 +1,146 @@
+<!-- © 2026 by the Goat Khalid Alblwi · WHIZZY VAULT — Password Strength Check. All rights reserved. -->
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHIZZY VAULT // Password Strength Check</title>
+  <meta name="description" content="Client-side password strength analyzer. Nothing leaves your browser." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <main class="console" role="main">
+    <header class="masthead">
+      <div class="wordmark">
+        <svg class="glyph" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <path d="M16 3 L27 7 V15 C27 22.5 21.5 27 16 29 C10.5 27 5 22.5 5 15 V7 Z"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="11.5" y="15" width="9" height="7.5" rx="1.3" fill="currentColor"/>
+          <path d="M12.8 15 V12.7 a3.2 3.2 0 0 1 6.4 0 V15"
+                fill="none" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+        <div class="wordmark-text">
+          <h1>WHIZZY&nbsp;VAULT</h1>
+          <span class="subtitle">password strength check</span>
+        </div>
+      </div>
+      <div class="masthead-right">
+        <button id="langBtn" class="lang-btn" type="button" aria-label="Switch language">العربية</button>
+        <div class="status-line" id="statusLine">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">WHIZZY VAULT // STANDBY</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="panel input-panel" aria-label="Password input">
+      <label class="field-label" for="pw">ENTER PASSWORD TO ANALYZE</label>
+      <div class="input-row">
+        <span class="prompt-caret">&gt;</span>
+        <input
+          id="pw"
+          type="password"
+          autocomplete="new-password"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="type or paste a password…"
+          aria-describedby="localNote" />
+        <button id="toggleVis" class="icon-btn" type="button" aria-label="Show password" title="Show / hide">
+          <span id="toggleIcon">👁</span>
+        </button>
+      </div>
+
+      <div class="input-actions">
+        <button id="genBtn" class="ghost-btn" type="button">⟳ GENERATE STRONG</button>
+        <button id="copyBtn" class="ghost-btn" type="button" disabled>⧉ COPY</button>
+        <span class="char-count" id="charCount">0 chars</span>
+      </div>
+    </section>
+
+    <section class="panel meter-panel" aria-label="Strength meter">
+      <div class="meter-head">
+        <span class="meter-label">STRENGTH</span>
+        <span class="meter-verdict" id="verdict">—</span>
+      </div>
+      <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="meterTrack">
+        <div class="meter-fill" id="meterFill"></div>
+        <div class="meter-ticks" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="meter-scale" aria-hidden="true">
+        <span>Very Weak</span><span>Weak</span><span>Fair</span><span>Good</span><span>Strong</span>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Analysis metrics">
+      <div class="metric">
+        <span class="metric-key" id="keyCharset">CHARSET ENTROPY</span>
+        <span class="metric-val" id="entropyVal">— bits</span>
+        <span class="metric-sub" id="entropySub">pool 0 · len 0</span>
+      </div>
+      <div class="metric">
+        <span class="metric-key" id="keyZ">zxcvbn ENTROPY</span>
+        <span class="metric-val" id="zEntropyVal">— bits</span>
+        <span class="metric-sub" id="zGuessSub">guesses —</span>
+      </div>
+      <div class="metric wide">
+        <span class="metric-key" id="keyCrack">EST. CRACK TIME <em id="keyCrackEm">(offline, 1e10/s)</em></span>
+        <span class="metric-val accent" id="crackVal">—</span>
+        <span class="metric-sub" id="crackSub">zxcvbn online throttled: —</span>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel" aria-label="Requirements checklist">
+        <h2 class="panel-title" id="reqTitle">REQUIREMENTS</h2>
+        <ul class="checklist" id="checklist">
+          <li data-req="length"><span class="box"></span><span class="ck-text">Length ≥ 12 characters</span></li>
+          <li data-req="lower"><span class="box"></span><span class="ck-text">Lowercase letter (a–z)</span></li>
+          <li data-req="upper"><span class="box"></span><span class="ck-text">Uppercase letter (A–Z)</span></li>
+          <li data-req="number"><span class="box"></span><span class="ck-text">Number (0–9)</span></li>
+          <li data-req="symbol"><span class="box"></span><span class="ck-text">Symbol (!@#$…)</span></li>
+          <li data-req="nopattern"><span class="box"></span><span class="ck-text">No common patterns</span></li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-label="Detected weaknesses">
+        <h2 class="panel-title" id="findTitle">SCANNER FINDINGS</h2>
+        <ul class="findings" id="findings">
+          <li class="finding clean">No password loaded.</li>
+        </ul>
+        <div class="suggestions" id="suggestions"></div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <p class="local-note" id="localNote">
+        🔒 100% local. Your password is analyzed entirely in this browser tab using JavaScript —
+        it is never sent over the network, logged, or stored. Reload and it's gone.
+      </p>
+      <p class="brand-tag" id="brandTag">secured by <strong>WHIZZY</strong> · eJPTv2</p>
+      <p class="copyright">© 2026 by the Goat Khalid Alblwi · WHIZZY</p>
+    </footer>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"
+          integrity="sha384-jhGcGHNZytnBnH1wbEM3KxJYyRDy9Q0QLKjE65xk+aMqXFCdvFuYIjzMWAAWBBtR"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script>
+    if (typeof window.zxcvbn === 'undefined') {
+      document.write('<script src="zxcvbn.js"><\/script>');
+    }
+  </script>
+  <script src="app.js" defer></script>
+</body>
+</html>
